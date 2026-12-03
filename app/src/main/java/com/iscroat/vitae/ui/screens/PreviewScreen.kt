@@ -85,6 +85,10 @@ fun PreviewScreen(resumeId: String, onBack: () -> Unit, onEdit: () -> Unit) {
     var exportedFile by remember { mutableStateOf<File?>(null) }
     var format by rememberSaveable { mutableStateOf(ExportFormat.PDF) }
     val createDocument = remember(format) { ActivityResultContracts.CreateDocument(format.mime) }
+    // Strings resolvidas na composição (configuration-aware) e capturadas pelos callbacks.
+    val savedMsg = stringResource(R.string.preview_saved)
+    val exportErrorMsg = stringResource(R.string.preview_export_error)
+    val shareTitle = stringResource(R.string.preview_share)
 
     val saveLauncher = rememberLauncherForActivityResult(createDocument) { uri ->
         val file = exportedFile
@@ -97,9 +101,7 @@ fun PreviewScreen(resumeId: String, onBack: () -> Unit, onEdit: () -> Unit) {
                         } ?: error("stream indisponível")
                     }
                 }
-                snackbar.showSnackbar(
-                    context.getString(if (result.isSuccess) R.string.preview_saved else R.string.preview_export_error),
-                )
+                snackbar.showSnackbar(if (result.isSuccess) savedMsg else exportErrorMsg)
             }
         }
     }
@@ -111,7 +113,7 @@ fun PreviewScreen(resumeId: String, onBack: () -> Unit, onEdit: () -> Unit) {
             onResult = { result ->
                 result.fold(
                     onSuccess = { file -> exportedFile = file; after(file) },
-                    onFailure = { scope.launch { snackbar.showSnackbar(context.getString(R.string.preview_export_error)) } },
+                    onFailure = { scope.launch { snackbar.showSnackbar(exportErrorMsg) } },
                 )
             },
         )
@@ -139,6 +141,7 @@ fun PreviewScreen(resumeId: String, onBack: () -> Unit, onEdit: () -> Unit) {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { LoadingIndicator(Modifier.size(64.dp)) }
             } else {
                 val spec = Templates.byId(r.templateId)
+                val shareSubject = stringResource(R.string.preview_share_subject, r.personal.fullName)
                 Column(
                     Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -220,10 +223,10 @@ fun PreviewScreen(resumeId: String, onBack: () -> Unit, onEdit: () -> Unit) {
                                 val intent = Intent(Intent.ACTION_SEND).apply {
                                     type = format.mime
                                     putExtra(Intent.EXTRA_STREAM, uri)
-                                    putExtra(Intent.EXTRA_SUBJECT, context.getString(R.string.preview_share_subject, r.personal.fullName))
+                                    putExtra(Intent.EXTRA_SUBJECT, shareSubject)
                                     addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                                 }
-                                context.startActivity(Intent.createChooser(intent, context.getString(R.string.preview_share)))
+                                context.startActivity(Intent.createChooser(intent, shareTitle))
                             }
                         },
                         modifier = Modifier.size(52.dp),
