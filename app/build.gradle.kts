@@ -8,6 +8,8 @@ plugins {
 android {
     namespace = "com.iscroat.vitae"
     compileSdk = 37
+    // Compose 1.13 exige API 37.1 (Android 17 QPR1); AGP 9.5 suporta via minor.
+    compileSdkMinor = 1
 
     defaultConfig {
         applicationId = "com.iscroat.vitae"
