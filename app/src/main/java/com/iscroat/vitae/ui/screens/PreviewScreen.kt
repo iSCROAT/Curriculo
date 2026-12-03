@@ -43,6 +43,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -57,10 +58,13 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.iscroat.vitae.R
 import com.iscroat.vitae.VitaeApp
 import com.iscroat.vitae.data.Templates
-import com.iscroat.vitae.pdf.PdfExporter
+import com.iscroat.vitae.pdf.ExportFormat
+import com.iscroat.vitae.pdf.ResumeExporter
 import com.iscroat.vitae.ui.Factories
 import com.iscroat.vitae.ui.PreviewViewModel
+import com.iscroat.vitae.ui.components.AccentPicker
 import com.iscroat.vitae.ui.components.ExpressiveToolbar
+import com.iscroat.vitae.ui.components.FontPicker
 import com.iscroat.vitae.ui.components.ResumePagePreview
 import com.iscroat.vitae.ui.components.ResumeThumb
 import com.iscroat.vitae.ui.components.SectionTitle
@@ -79,8 +83,10 @@ fun PreviewScreen(resumeId: String, onBack: () -> Unit, onEdit: () -> Unit) {
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     var exportedFile by remember { mutableStateOf<File?>(null) }
+    var format by rememberSaveable { mutableStateOf(ExportFormat.PDF) }
+    val createDocument = remember(format) { ActivityResultContracts.CreateDocument(format.mime) }
 
-    val saveLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")) { uri ->
+    val saveLauncher = rememberLauncherForActivityResult(createDocument) { uri ->
         val file = exportedFile
         if (uri != null && file != null) {
             scope.launch {
@@ -100,8 +106,8 @@ fun PreviewScreen(resumeId: String, onBack: () -> Unit, onEdit: () -> Unit) {
 
     fun doExport(after: (File) -> Unit) {
         val r = resume ?: return
-        vm.exportPdf(
-            exporter = { PdfExporter.export(context, r, Templates.byId(r.templateId)) },
+        vm.export(
+            exporter = { ResumeExporter.export(context, r, Templates.byId(r.templateId), format) },
             onResult = { result ->
                 result.fold(
                     onSuccess = { file -> exportedFile = file; after(file) },
@@ -138,6 +144,46 @@ fun PreviewScreen(resumeId: String, onBack: () -> Unit, onEdit: () -> Unit) {
                     verticalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
                     ResumePagePreview(r, spec, Modifier.fillMaxWidth())
+                    SectionTitle(stringResource(R.string.preview_format))
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        ExportFormat.entries.forEach { option ->
+                            val selected = option == format
+                            Surface(
+                                onClick = { format = option },
+                                shape = MaterialTheme.shapes.medium,
+                                color = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainer,
+                                border = if (selected) BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else null,
+                                modifier = Modifier.weight(1f),
+                            ) {
+                                Column(Modifier.padding(10.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    Icon(
+                                        painterResource(
+                                            when (option) {
+                                                ExportFormat.PDF -> R.drawable.ic_picture_as_pdf
+                                                ExportFormat.DOCX -> R.drawable.ic_description
+                                                ExportFormat.TXT -> R.drawable.ic_article
+                                            },
+                                        ),
+                                        contentDescription = null,
+                                        tint = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                    Text(option.label, style = MaterialTheme.typography.labelLarge, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+                                    Text(
+                                        stringResource(
+                                            when (option) {
+                                                ExportFormat.PDF -> R.string.preview_format_pdf_sub
+                                                ExportFormat.DOCX -> R.string.preview_format_docx_sub
+                                                ExportFormat.TXT -> R.string.preview_format_txt_sub
+                                            },
+                                        ),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        textAlign = TextAlign.Center,
+                                    )
+                                }
+                            }
+                        }
+                    }
                     SectionTitle(stringResource(R.string.preview_template))
                     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         Templates.all.forEach { option ->
@@ -156,6 +202,11 @@ fun PreviewScreen(resumeId: String, onBack: () -> Unit, onEdit: () -> Unit) {
                             }
                         }
                     }
+                    SectionTitle(stringResource(R.string.design_title))
+                    Text(stringResource(R.string.design_accent), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    AccentPicker(r.accentHex, vm::setAccent, Modifier.fillMaxWidth())
+                    Text(stringResource(R.string.design_font), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    FontPicker(r.font, vm::setFont, Modifier.fillMaxWidth())
                     Spacer(Modifier.height(96.dp))
                 }
 
@@ -167,7 +218,7 @@ fun PreviewScreen(resumeId: String, onBack: () -> Unit, onEdit: () -> Unit) {
                             doExport { file ->
                                 val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
                                 val intent = Intent(Intent.ACTION_SEND).apply {
-                                    type = "application/pdf"
+                                    type = format.mime
                                     putExtra(Intent.EXTRA_STREAM, uri)
                                     putExtra(Intent.EXTRA_SUBJECT, context.getString(R.string.preview_share_subject, r.personal.fullName))
                                     addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)

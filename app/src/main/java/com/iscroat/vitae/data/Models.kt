@@ -9,6 +9,14 @@ data class Resume(
     val id: String,
     val title: String = "Meu currículo",
     val templateId: String = TemplateId.CLASSICO.name,
+    /** Cor de destaque personalizada ("#RRGGBB"); vazio = cor do modelo. */
+    val accentHex: String = "",
+    /** Fonte: "auto" (padrão do modelo), "sans" ou "serif". */
+    val font: String = "auto",
+    /** Nome do arquivo de foto em filesDir/photos; vazio = sem foto. */
+    val photoPath: String = "",
+    /** Descrição da vaga para o ajuste estilo TailorCV (offline na v0.2). */
+    val jobDescription: String = "",
     val personal: PersonalInfo = PersonalInfo(),
     val summary: String = "",
     val experiences: List<Experience> = emptyList(),

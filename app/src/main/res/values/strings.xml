@@ -5,10 +5,10 @@
     <!-- Home -->
     <string name="home_title">Meus currículos</string>
     <string name="home_hero_title">Crie seu currículo perfeito em minutos</string>
-    <string name="home_hero_subtitle">Escolha um modelo, preencha com sugestões profissionais e baixe em PDF.</string>
+    <string name="home_hero_subtitle">Escolha um modelo, preencha com sugestões profissionais e exporte em PDF, Word ou TXT.</string>
     <string name="home_step_1">Escolha um modelo da nossa galeria profissional</string>
     <string name="home_step_2">Preencha com textos prontos para cada área</string>
-    <string name="home_step_3">Baixe o PDF e deixe pronto para enviar</string>
+    <string name="home_step_3">Exporte em PDF, Word ou TXT e deixe pronto para enviar</string>
     <string name="home_create">Criar currículo</string>
     <string name="home_empty">Nenhum currículo ainda. Toque em “Criar currículo” para começar.</string>
     <string name="home_settings">Configurações</string>
@@ -83,17 +83,34 @@
     <string name="wizard_suggestion_use">Usar este resumo</string>
     <string name="wizard_missing">Faltando: %1$s</string>
     <string name="wizard_all_set">Currículo completo. Boa sorte!</string>
+    <string name="field_photo">Foto (opcional)</string>
+    <string name="field_photo_sub">Aparece no modelo, exceto no formato ATS</string>
+    <string name="design_title">Design</string>
+    <string name="design_accent">Cor de destaque</string>
+    <string name="design_font">Fonte</string>
+    <string name="jobfit_title">Ajustar à vaga</string>
+    <string name="jobfit_sub">Cole a descrição da vaga para destacar palavras-chave e sugerir habilidades que você já tem. Nada é inventado — tudo fica no aparelho.</string>
+    <string name="jobfit_description">Descrição da vaga</string>
+    <string name="jobfit_keywords">Palavras-chave da vaga</string>
+    <string name="jobfit_hint">Toque para adicionar — apenas as que você realmente tem.</string>
+    <string name="jobfit_skills">Habilidades sugeridas</string>
+    <string name="jobfit_polish_summary">Polir resumo</string>
+    <string name="jobfit_polish_bullets">Polir frases</string>
 
     <!-- Preview / exportação -->
     <string name="preview_title">Visualizar</string>
     <string name="preview_edit">Editar</string>
-    <string name="preview_share">Compartilhar PDF</string>
-    <string name="preview_save">Salvar PDF</string>
+    <string name="preview_share">Compartilhar</string>
+    <string name="preview_save">Salvar arquivo</string>
     <string name="preview_template">Modelo</string>
-    <string name="preview_exporting">Gerando seu PDF…</string>
-    <string name="preview_exported">PDF gerado com sucesso</string>
-    <string name="preview_export_error">Não foi possível gerar o PDF. Tente novamente.</string>
-    <string name="preview_saved">PDF salvo</string>
+    <string name="preview_format">Formato de exportação</string>
+    <string name="preview_format_pdf_sub">Ideal para enviar e imprimir</string>
+    <string name="preview_format_docx_sub">Editável no Word, Docs e LibreOffice</string>
+    <string name="preview_format_txt_sub">Texto simples para sistemas ATS</string>
+    <string name="preview_exporting">Gerando seu arquivo…</string>
+    <string name="preview_exported">Arquivo gerado com sucesso</string>
+    <string name="preview_export_error">Não foi possível gerar o arquivo. Tente novamente.</string>
+    <string name="preview_saved">Arquivo salvo</string>
     <string name="preview_share_subject">Currículo — %1$s</string>
 
     <!-- Configurações -->

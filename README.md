@@ -4,19 +4,23 @@ App Android **offline-first** para criar, personalizar e exportar currículos (c
 para uso profissional ou acadêmico. Construído com **Kotlin + Jetpack Compose** e
 **Material 3 Expressive** do Google, com ícones reais **Material Symbols Rounded**.
 
-> MVP v0.1 — galeria de modelos, preenchimento guiado com sugestões profissionais por cargo,
-> preview fiel e exportação em PDF. Seus dados ficam **somente no seu aparelho**.
+> v0.2 — galeria de modelos, preenchimento guiado com sugestões profissionais por cargo,
+> personalização de cor/fonte/foto, ajuste à vaga e exportação em PDF, Word e TXT.
+> Seus dados ficam **somente no seu aparelho**.
 
-## ✨ Funcionalidades (v0.1)
+## ✨ Funcionalidades (v0.2)
 
-- **Galeria com 4 modelos**: Clássico (duas colunas), Moderno (barra lateral), Elegante (serifado) e Essencial/ATS (amigo dos robôs de triagem).
+- **Galeria com 7 modelos**: Clássico, Moderno, Elegante, Essencial/ATS, Executivo, Acadêmico e Vibrante — troca sem perder conteúdo.
+- **Editor de design**: cor de destaque (8 cores + padrão do modelo) e fonte (auto / sem serifa / serifada), refletidos no preview e na exportação.
+- **Foto opcional**: escolhida da galeria, reduzida e com rotação corrigida localmente; aparece no PDF e no preview (exceto no modelo ATS).
+- **Ajustar à vaga** (inspirado no [TailorCV](https://github.com/SherLock707/TailorCV), MIT): cole a descrição da vaga e o app destaca palavras-chave, sugere habilidades do catálogo e **poliza** resumo/frases (tom formal, sem inventar nada) — 100% offline.
 - **Assistente em 7 etapas**: dados pessoais → resumo → experiência → formação → habilidades → idiomas → revisão.
 - **"Exemplos dos nossos especialistas"**: catálogo offline com frases de realização, resumos e habilidades para 10 cargos, com busca sem acentos.
-- **Preview fiel** do currículo + troca de modelo sem perder conteúdo.
-- **Exportação em PDF** (A4, paginado, sem cortar dados) — compartilhar ou salvar no dispositivo.
+- **Exportação em 3 formatos**: **PDF** (A4, paginado, sem cortar dados), **Word (.docx)** (OOXML gerado localmente, abre no Word/Docs/LibreOffice) e **TXT** (texto simples para sistemas ATS) — compartilhar ou salvar.
 - **Persistência local automática** (um JSON por currículo, escrita atômica).
 - **Material 3 Expressive**: `MotionScheme.expressive()`, shape morphing nos botões, `LoadingIndicator`, cantos generosos, cores dinâmicas (Material You) e tema claro/escuro.
 - **Privacidade (LGPD)**: sem permissão de INTERNET, sem backup em nuvem, sem rastreamento.
+- **Qualidade**: lint bloqueante no CI + testes unitários de domínio, estilo e exportadores.
 
 ## 🧱 Stack
 
@@ -29,6 +33,7 @@ para uso profissional ou acadêmico. Construído com **Kotlin + Jetpack Compose*
 | Estado | ViewModel + StateFlow |
 | Persistência | Arquivos JSON (kotlinx.serialization) em `filesDir` |
 | PDF | `android.graphics.pdf.PdfDocument` (nativo, sem dependências) |
+| DOCX / TXT | OOXML via `java.util.zip` + texto puro (sem dependências) |
 | Build | AGP 9.5.3 · Gradle 9.6 · JDK 17 · **built-in Kotlin** (KGP 2.4.21) |
 | SDK | minSdk 26 · targetSdk 37 · compileSdk 37.1 |
 | CI/CD | GitHub Actions → APK instalável como artifact |
@@ -42,7 +47,7 @@ para uso profissional ou acadêmico. Construído com **Kotlin + Jetpack Compose*
 5. Toque no APK e permita **"Instalar apps desconhecidos"** para o app de arquivos/navegador.
 6. Pronto — o Vitae aparece na gaveta de apps. O APK debug já é assinado com a chave de depuração.
 
-> Cada push dispara build + testes unitários + lint. O APK só é publicado se tudo passar.
+> Cada push dispara build + testes unitários + **lint bloqueante**. O APK só é publicado se tudo passar.
 
 ## 🛠️ Build local
 
@@ -66,8 +71,9 @@ localmente e compartilhado apenas quando você escolhe (share sheet / salvar com
 
 ## 🗺️ Roadmap
 
-Ver [docs/ROADMAP.md](docs/ROADMAP.md) — inclui o **modo IA (v2)** para preenchimento
-profissional e resumido, export DOCX/TXT, editor de cores/fontes e mais modelos.
+Ver [docs/ROADMAP.md](docs/ROADMAP.md) — próximos passos: backup JSON, testes de
+screenshot/UI e o **modo IA (v2)** com a metodologia do TailorCV (ajuste por vaga
+com prompts verídicos, temperatura 0, consentimento LGPD e chave do próprio usuário).
 
 ## 🤝 Contribuindo
 

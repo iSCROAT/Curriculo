@@ -44,9 +44,10 @@ android {
     }
 
     lint {
-        // CI publica o relatório; não bloqueia o APK do MVP (endurecer na v0.2).
-        abortOnError = false
+        // v0.2: lint bloqueante — erros impedem o build no CI.
+        abortOnError = true
         checkReleaseBuilds = false
+        textReport = true
     }
 }
 

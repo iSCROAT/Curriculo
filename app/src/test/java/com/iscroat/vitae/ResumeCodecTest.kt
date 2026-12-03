@@ -35,4 +35,23 @@ class ResumeCodecTest {
         assertTrue(r.experiences.isEmpty())
         assertEquals("Meu currículo", r.title)
     }
+
+    @Test fun jsonDaV01GanhaDefaultsDaV02() {
+        val r = ResumeCodec.decode("""{"id":"antigo","title":"Antigo","templateId":"MODERNO"}""")
+        assertEquals("", r.accentHex)
+        assertEquals("auto", r.font)
+        assertEquals("", r.photoPath)
+        assertEquals("", r.jobDescription)
+    }
+
+    @Test fun roundTripComCamposDaV02() {
+        val r = Resume(
+            id = "v02",
+            accentHex = "#C2410C",
+            font = "serif",
+            photoPath = "v02.jpg",
+            jobDescription = "Vaga de marketing com foco em SEO.",
+        )
+        assertEquals(r, ResumeCodec.decode(ResumeCodec.encode(r)))
+    }
 }

@@ -1,5 +1,7 @@
 package com.iscroat.vitae.ui.components
 
+import android.graphics.BitmapFactory
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -20,10 +22,24 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.Dp
+import com.iscroat.vitae.data.ResumeStyle
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.io.File
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -107,18 +123,24 @@ private fun ThumbLine(color: Color, fraction: Float) {
 /** Aproximação fiel do PDF em Compose — o PDF é a fonte da verdade na exportação. */
 @Composable
 fun ResumePagePreview(resume: Resume, spec: TemplateSpec, modifier: Modifier = Modifier) {
-    val accent = Color(spec.accent)
-    val family = if (spec.serif) FontFamily.Serif else FontFamily.SansSerif
+    val accent = Color(ResumeStyle.accent(resume, spec))
+    val family = if (ResumeStyle.serif(resume, spec)) FontFamily.Serif else FontFamily.SansSerif
     val name = resume.personal.fullName.ifBlank { "Seu nome" }
 
     Surface(modifier.fillMaxWidth(), color = Color.White, shape = RoundedCornerShape(8.dp), shadowElevation = 2.dp) {
         when (spec.layout) {
             TemplateLayout.TWO_COLUMN_LEFT -> Column {
                 Box(Modifier.fillMaxWidth().background(accent).padding(20.dp)) {
-                    Column {
-                        Text(name, color = Color.White, fontFamily = family, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-                        if (resume.personal.jobTitle.isNotBlank()) {
-                            Text(resume.personal.jobTitle, color = Color(0xFFD7E3F7), fontSize = 13.sp)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text(name, color = Color.White, fontFamily = family, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                            if (resume.personal.jobTitle.isNotBlank()) {
+                                Text(resume.personal.jobTitle, color = Color(0xFFD7E3F7), fontSize = 13.sp)
+                            }
+                        }
+                        if (resume.photoPath.isNotBlank()) {
+                            Spacer(Modifier.width(12.dp))
+                            ResumePhoto(resume.photoPath, 56.dp, circle = false)
                         }
                     }
                 }
@@ -137,6 +159,10 @@ fun ResumePagePreview(resume: Resume, spec: TemplateSpec, modifier: Modifier = M
             }
             TemplateLayout.SIDEBAR -> Row(Modifier.height(IntrinsicSize.Min)) {
                 Column(Modifier.weight(0.34f).fillMaxHeight().background(accent).padding(14.dp)) {
+                    if (resume.photoPath.isNotBlank()) {
+                        ResumePhoto(resume.photoPath, 72.dp, circle = true)
+                        Spacer(Modifier.height(12.dp))
+                    }
                     ContactBlock(resume, Color.White, family, Color.White)
                     SkillsBlock(resume, Color.White, family, Color.White, perLine = true)
                     LanguagesBlock(resume, Color.White, family, Color.White)
@@ -156,6 +182,10 @@ fun ResumePagePreview(resume: Resume, spec: TemplateSpec, modifier: Modifier = M
                 Modifier.padding(20.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
+                if (resume.photoPath.isNotBlank()) {
+                    ResumePhoto(resume.photoPath, 72.dp, circle = true)
+                    Spacer(Modifier.height(8.dp))
+                }
                 Text(name, color = accent, fontFamily = family, fontSize = 24.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
                 if (resume.personal.jobTitle.isNotBlank()) {
                     Text(resume.personal.jobTitle, color = PaperMuted, fontFamily = family, fontStyle = FontStyle.Italic, fontSize = 13.sp, textAlign = TextAlign.Center)
@@ -189,6 +219,28 @@ fun ResumePagePreview(resume: Resume, spec: TemplateSpec, modifier: Modifier = M
             }
         }
     }
+}
+
+@Composable
+private fun ResumePhoto(path: String, sizeDp: Dp, circle: Boolean) {
+    val context = LocalContext.current
+    var bmp by remember(path) { mutableStateOf<ImageBitmap?>(null) }
+    LaunchedEffect(path) {
+        bmp = withContext(Dispatchers.IO) {
+            runCatching {
+                val f = File(context.filesDir, "photos/$path")
+                if (f.exists()) BitmapFactory.decodeFile(f.absolutePath)?.asImageBitmap() else null
+            }.getOrNull()
+        }
+    }
+    val b = bmp ?: return
+    val shape = if (circle) CircleShape else RoundedCornerShape(8.dp)
+    Image(
+        bitmap = b,
+        contentDescription = null,
+        contentScale = ContentScale.Crop,
+        modifier = Modifier.size(sizeDp).clip(shape),
+    )
 }
 
 @Composable

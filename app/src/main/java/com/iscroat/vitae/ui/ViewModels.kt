@@ -83,6 +83,14 @@ class WizardViewModel(private val container: AppContainer, val resumeId: String)
 
     fun setTitle(value: String) = update { it.copy(title = value) }
     fun setTemplate(id: TemplateId) = update { it.copy(templateId = id.name) }
+    fun setAccent(hex: String) = update { it.copy(accentHex = hex) }
+    fun setFont(font: String) = update { it.copy(font = font) }
+    fun setPhoto(path: String) = update { it.copy(photoPath = path) }
+    fun setJobDescription(value: String) = update { it.copy(jobDescription = value) }
+    fun polishSummary() = update { it.copy(summary = com.iscroat.vitae.domain.TextPolish.polish(it.summary)) }
+    fun polishAllBullets() = update {
+        it.copy(experiences = it.experiences.map { e -> e.copy(bullets = com.iscroat.vitae.domain.TextPolish.polishBullets(e.bullets)) })
+    }
     fun updatePersonal(transform: (PersonalInfo) -> PersonalInfo) = update { it.copy(personal = transform(it.personal)) }
     fun setSummary(value: String) = update { it.copy(summary = value) }
 
@@ -146,7 +154,23 @@ class PreviewViewModel(private val container: AppContainer, val resumeId: String
         }
     }
 
-    fun exportPdf(exporter: () -> java.io.File, onResult: (Result<java.io.File>) -> Unit) {
+    fun setAccent(hex: String) {
+        viewModelScope.launch {
+            container.resumeStore.get(resumeId)?.let {
+                container.resumeStore.upsert(it.copy(accentHex = hex, updatedAt = System.currentTimeMillis()))
+            }
+        }
+    }
+
+    fun setFont(font: String) {
+        viewModelScope.launch {
+            container.resumeStore.get(resumeId)?.let {
+                container.resumeStore.upsert(it.copy(font = font, updatedAt = System.currentTimeMillis()))
+            }
+        }
+    }
+
+    fun export(exporter: () -> java.io.File, onResult: (Result<java.io.File>) -> Unit) {
         if (_exporting.value) return
         _exporting.value = true
         viewModelScope.launch {

@@ -6,6 +6,9 @@
 
 package com.iscroat.vitae.ui.screens
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -28,6 +31,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FilledIconButton
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -44,6 +48,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -66,8 +71,17 @@ import com.iscroat.vitae.data.LanguageSkill
 import com.iscroat.vitae.data.Resume
 import com.iscroat.vitae.data.Templates
 import com.iscroat.vitae.domain.Dates
+import com.iscroat.vitae.domain.JobMatch
 import com.iscroat.vitae.domain.SuggestionSearch
 import com.iscroat.vitae.domain.Validation
+import com.iscroat.vitae.ui.components.AccentPicker
+import com.iscroat.vitae.ui.components.FontPicker
+import com.iscroat.vitae.ui.components.PhotoAvatar
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.File
+import java.io.FileOutputStream
 import com.iscroat.vitae.ui.Factories
 import com.iscroat.vitae.ui.WizardViewModel
 import com.iscroat.vitae.ui.components.ExpressiveButton
@@ -78,6 +92,44 @@ import com.iscroat.vitae.ui.components.SuggestionPicker
 import com.iscroat.vitae.ui.components.WizardProgress
 
 private const val TOTAL_STEPS = 7
+
+/**
+ * Copia a foto escolhida para filesDir/photos (offline): reduz para no máx. 1024 px,
+ * corrige a rotação EXIF de fotos de câmera e recomprime em JPEG para caber no PDF.
+ */
+private suspend fun copyPhoto(context: android.content.Context, uri: android.net.Uri, resumeId: String): String? =
+    withContext(Dispatchers.IO) {
+        runCatching {
+            val resolver = context.contentResolver
+            val bounds = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            resolver.openInputStream(uri)?.use { android.graphics.BitmapFactory.decodeStream(it, null, bounds) }
+                ?: return@runCatching null
+            var sample = 1
+            while (maxOf(bounds.outWidth, bounds.outHeight) / sample > 1024) sample *= 2
+            val opts = android.graphics.BitmapFactory.Options().apply { inSampleSize = sample }
+            val decoded = resolver.openInputStream(uri)?.use { android.graphics.BitmapFactory.decodeStream(it, null, opts) }
+                ?: return@runCatching null
+            val exif = runCatching {
+                resolver.openInputStream(uri)?.use { android.media.ExifInterface(it) }
+            }.getOrNull()
+            val degrees = when (exif?.getAttributeInt(android.media.ExifInterface.TAG_ORIENTATION, android.media.ExifInterface.ORIENTATION_NORMAL)) {
+                android.media.ExifInterface.ORIENTATION_ROTATE_90 -> 90f
+                android.media.ExifInterface.ORIENTATION_ROTATE_180 -> 180f
+                android.media.ExifInterface.ORIENTATION_ROTATE_270 -> 270f
+                else -> 0f
+            }
+            val bitmap = if (degrees != 0f) {
+                android.graphics.Bitmap.createBitmap(
+                    decoded, 0, 0, decoded.width, decoded.height,
+                    android.graphics.Matrix().apply { postRotate(degrees) }, true,
+                )
+            } else decoded
+            val dir = File(context.filesDir, "photos").apply { mkdirs() }
+            val out = File(dir, "$resumeId.jpg")
+            FileOutputStream(out).use { bitmap.compress(android.graphics.Bitmap.CompressFormat.JPEG, 88, it) }
+            out.name
+        }.getOrNull()
+    }
 
 @Composable
 fun WizardScreen(resumeId: String, onBack: () -> Unit, onPreview: () -> Unit) {
@@ -177,6 +229,26 @@ private fun stepQuestion(step: Int): Int = when (step) {
 @Composable
 private fun PersonalStep(r: Resume, vm: WizardViewModel) {
     val p = r.personal
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val pickPhoto = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri != null) scope.launch { copyPhoto(context, uri, r.id)?.let { vm.setPhoto(it) } }
+    }
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        PhotoAvatar(r.photoPath.ifBlank { null }, 64.dp)
+        Column(Modifier.weight(1f)) {
+            Text(stringResource(R.string.field_photo), style = MaterialTheme.typography.titleSmall)
+            Text(stringResource(R.string.field_photo_sub), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        if (r.photoPath.isNotBlank()) {
+            IconButton(onClick = { vm.setPhoto("") }) {
+                Icon(painterResource(R.drawable.ic_delete), contentDescription = stringResource(R.string.wizard_remove))
+            }
+        }
+        FilledTonalIconButton(onClick = { pickPhoto.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }) {
+            Icon(painterResource(R.drawable.ic_add), contentDescription = stringResource(R.string.field_photo))
+        }
+    }
     LabeledField(p.fullName, { v -> vm.updatePersonal { it.copy(fullName = v) } }, stringResource(R.string.field_full_name))
     LabeledField(p.jobTitle, { v -> vm.updatePersonal { it.copy(jobTitle = v) } }, stringResource(R.string.field_job_title))
     LabeledField(
@@ -397,6 +469,61 @@ private fun ReviewStep(r: Resume, vm: WizardViewModel) {
                 Column(Modifier.padding(8.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     ResumeThumb(spec, Modifier.fillMaxWidth())
                     Text(spec.displayName, style = MaterialTheme.typography.labelSmall, textAlign = TextAlign.Center, maxLines = 1)
+                }
+            }
+        }
+    }
+    SectionTitle(stringResource(R.string.design_title))
+    Text(stringResource(R.string.design_accent), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    AccentPicker(r.accentHex, vm::setAccent, Modifier.fillMaxWidth())
+    Text(stringResource(R.string.design_font), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    FontPicker(r.font, vm::setFont, Modifier.fillMaxWidth())
+    JobFitCard(r, vm)
+}
+
+/** Ajuste à vaga (metodologia TailorCV, 100% offline e sem inventar nada). */
+@Composable
+private fun JobFitCard(r: Resume, vm: WizardViewModel) {
+    Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainer, modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Icon(painterResource(R.drawable.ic_target), contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                Text(stringResource(R.string.jobfit_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            }
+            Text(stringResource(R.string.jobfit_sub), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            LabeledField(
+                r.jobDescription, vm::setJobDescription, stringResource(R.string.jobfit_description),
+                singleLine = false, minLines = 4,
+            )
+            if (r.jobDescription.isNotBlank()) {
+                val keywords = JobMatch.keywords(r.jobDescription)
+                if (keywords.isNotEmpty()) {
+                    Text(stringResource(R.string.jobfit_keywords), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        keywords.forEach { kw ->
+                            AssistChip(onClick = { vm.addSkill(kw) }, label = { Text(kw) },
+                                leadingIcon = { Icon(painterResource(R.drawable.ic_add), contentDescription = null, modifier = Modifier.size(16.dp)) })
+                        }
+                    }
+                    Text(stringResource(R.string.jobfit_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                val suggested = JobMatch.suggestSkills(vm.suggestions, r.jobDescription, r.skills)
+                if (suggested.isNotEmpty()) {
+                    Text(stringResource(R.string.jobfit_skills), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        suggested.forEach { skill ->
+                            AssistChip(onClick = { vm.addSkill(skill) }, label = { Text(skill) },
+                                leadingIcon = { Icon(painterResource(R.drawable.ic_add), contentDescription = null, modifier = Modifier.size(16.dp)) })
+                        }
+                    }
+                }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(onClick = vm::polishSummary, modifier = Modifier.weight(1f), shape = MaterialTheme.shapes.medium) {
+                    Text(stringResource(R.string.jobfit_polish_summary))
+                }
+                OutlinedButton(onClick = vm::polishAllBullets, modifier = Modifier.weight(1f), shape = MaterialTheme.shapes.medium) {
+                    Text(stringResource(R.string.jobfit_polish_bullets))
                 }
             }
         }

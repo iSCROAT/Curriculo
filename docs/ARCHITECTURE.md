@@ -7,9 +7,11 @@ App de módulo único (`:app`), 100% offline, organizado em camadas simples:
 ```
 com.iscroat.vitae
 ├── data/        Modelos @Serializable, ResumeStore (JSON em filesDir), SettingsStore,
-│                SuggestionCatalog (assets), TemplateSpec (4 modelos)
-├── domain/      Regras puras e testáveis: Validation, Dates, SuggestionSearch
-├── pdf/         PdfExporter — motor de layout próprio (medir → paginar → desenhar)
+│                SuggestionCatalog (assets), TemplateSpec (7 modelos), ResumeStyle
+├── domain/      Regras puras e testáveis: Validation, Dates, SuggestionSearch,
+│                JobMatch + TextPolish (ajuste à vaga offline, metodologia TailorCV)
+├── pdf/         PdfExporter (medir → paginar → desenhar), DocxExporter (OOXML via zip),
+│                TxtExporter (ATS), ResumeExporter (dispatch por formato), ExportNames
 ├── ui/
 │   ├── theme/   Material 3 Expressive (MotionScheme.expressive(), shapes, cores dinâmicas)
 │   ├── components/  ExpressiveButton (shape morphing), WizardProgress, SuggestionPicker,
@@ -38,6 +40,33 @@ com.iscroat.vitae
 3. Renderização por modelo: duas colunas, barra lateral, centralizado serifado ou ATS.
 
 O preview Compose (`ResumePagePreview`) é uma aproximação; **o PDF é a fonte da verdade**.
+
+Cor de destaque e fonte efetivas vêm de `ResumeStyle` (override do usuário → padrão do
+modelo). A foto vive em `filesDir/photos/<resumeId>.jpg`, reduzida a 1024 px com rotação
+EXIF corrigida no momento da escolha — o exportador só desenha, nunca processa rede.
+
+## Exportação multi-formato
+
+`ResumeExporter` despacha para PDF, DOCX ou TXT conforme `ExportFormat`:
+
+- **DOCX**: OOXML mínimo (`[Content_Types].xml`, `_rels/.rels`, `word/document.xml`)
+  escrito com `java.util.zip` — sem bibliotecas externas, compatível com Word/Docs/LibreOffice.
+- **TXT**: texto puro com seções em caixa alta, pensado para parsers ATS.
+- Todos gravam em `cacheDir/exports` com nome sanitizado (`ExportNames`) e são
+  compartilhados/salvos somente por ação explícita do usuário.
+
+## Ajuste à vaga (offline, inspirado no TailorCV)
+
+O TailorCV (Python + Ollama + WeasyPrint, MIT) não roda no Android; portamos a
+**metodologia** em duas peças puras e testáveis:
+
+- `JobMatch.keywords/suggestSkills`: extrai requisitos da descrição da vaga (stopwords
+  PT/EN, sem acentos) e cruza com o catálogo de habilidades — apenas sugere, nunca adiciona sozinho.
+- `TextPolish.polish`: normaliza espaços, remove "eu" inicial, capitaliza e pontua —
+  melhora o tom **sem inventar ou exagerar** (mesma regra dos prompts do TailorCV).
+
+Na v2, o `SuggestionEngine` com IA receberá os mesmos princípios em prompts
+(por seção + passe de coerência, temperatura 0, veracidade).
 
 ## Privacidade / LGPD
 
@@ -71,7 +100,9 @@ fallback offline sempre disponível.
 ## Testes
 
 - **JVM (`app/src/test`)**: validação, datas pt-BR, codec JSON (round-trip/migração),
-  busca de sugestões sem acentos, especificação dos modelos.
+  busca de sugestões sem acentos, especificação dos 7 modelos, ResumeStyle (cor/fonte),
+  TextPolish, JobMatch e exportadores DOCX/TXT (zip válido, XML escapado, nomes de arquivo).
 - **Instrumentação (`app/src/androidTest`)**: smoke test do tema; expandir com fluxos
-  do wizard e testes de screenshot do PDF na v0.2.
-- CI roda `assembleDebug testDebugUnitTest lintDebug` a cada push e publica o APK.
+  do wizard e testes de screenshot do PDF na v0.3.
+- CI roda `assembleDebug testDebugUnitTest lintDebug` a cada push; **lint é bloqueante**
+  (`abortOnError=true`) e o APK só é publicado se tudo passar.

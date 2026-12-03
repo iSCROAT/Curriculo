@@ -54,6 +54,12 @@ jobs:
             | head -60 | sed 's/%/%25/g' | while IFS= read -r l; do printf '::error::%s\n' "$l"; done
           grep -A 80 "What went wrong" build.log \
             | head -90 | sed 's/%/%25/g' | while IFS= read -r l; do printf '::error::%s\n' "$l"; done
+          for f in app/build/reports/lint-results-*.txt; do
+            [ -f "$f" ] || continue
+            echo "== $f =="
+            grep -E "Error:|error:" "$f" | head -40 | sed 's/%/%25/g' | while IFS= read -r l; do printf '::error::%s\n' "$l"; done
+            head -60 "$f" | sed 's/%/%25/g' | while IFS= read -r l; do printf '::error::%s\n' "$l"; done
+          done
 
       - name: Publicar APK instalável
         uses: actions/upload-artifact@v4

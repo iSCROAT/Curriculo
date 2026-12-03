@@ -1,8 +1,13 @@
 package com.iscroat.vitae.ui.components
 
+import android.graphics.BitmapFactory
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -11,6 +16,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -21,21 +27,35 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledIconButton
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.iscroat.vitae.R
+import com.iscroat.vitae.data.ResumeStyle
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.io.File
 
 /**
  * Botão com "shape morphing" do Material 3 Expressive: os cantos encolhem ao pressionar,
@@ -182,6 +202,73 @@ fun ExpressiveToolbar(modifier: Modifier = Modifier, content: @Composable RowSco
             verticalAlignment = Alignment.CenterVertically,
             content = content,
         )
+    }
+}
+
+/** Avatar de foto carregado do armazenamento local (filesDir/photos). */
+@Composable
+fun PhotoAvatar(path: String?, sizeDp: Dp, modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    var bmp by remember(path) { mutableStateOf<ImageBitmap?>(null) }
+    LaunchedEffect(path) {
+        bmp = if (path.isNullOrBlank()) null else withContext(Dispatchers.IO) {
+            runCatching {
+                val f = File(context.filesDir, "photos/$path")
+                if (f.exists()) BitmapFactory.decodeFile(f.absolutePath)?.asImageBitmap() else null
+            }.getOrNull()
+        }
+    }
+    Box(
+        modifier.size(sizeDp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceVariant),
+        contentAlignment = Alignment.Center,
+    ) {
+        val b = bmp
+        if (b != null) {
+            Image(b, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.size(sizeDp).clip(CircleShape))
+        } else {
+            Icon(painterResource(R.drawable.ic_person), contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+/** Seletor de cor de destaque (vazio = cor padrão do modelo). */
+@Composable
+fun AccentPicker(selectedHex: String, onSelect: (String) -> Unit, modifier: Modifier = Modifier) {
+    Row(modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Swatch(color = null, selected = selectedHex.isBlank(), onClick = { onSelect("") })
+        ResumeStyle.ACCENT_OPTIONS.forEach { hex ->
+            Swatch(
+                color = Color(ResumeStyle.parseHex(hex) ?: 0xFF000000L),
+                selected = selectedHex.equals(hex, ignoreCase = true),
+                onClick = { onSelect(hex) },
+            )
+        }
+    }
+}
+
+@Composable
+private fun Swatch(color: Color?, selected: Boolean, onClick: () -> Unit) {
+    Surface(
+        onClick = onClick,
+        shape = CircleShape,
+        color = color ?: MaterialTheme.colorScheme.surfaceVariant,
+        border = if (selected) BorderStroke(3.dp, MaterialTheme.colorScheme.primary) else null,
+        modifier = Modifier.size(40.dp),
+    ) {
+        if (color == null) {
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Icon(painterResource(R.drawable.ic_palette), contentDescription = null, modifier = Modifier.size(18.dp))
+            }
+        }
+    }
+}
+
+@Composable
+fun FontPicker(selected: String, onSelect: (String) -> Unit, modifier: Modifier = Modifier) {
+    Row(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        listOf("auto" to "Auto", "sans" to "Sem serifa", "serif" to "Serifada").forEach { (value, label) ->
+            FilterChip(selected = selected == value, onClick = { onSelect(value) }, label = { Text(label) })
+        }
     }
 }
 

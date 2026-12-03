@@ -1,9 +1,15 @@
 package com.iscroat.vitae.pdf
 
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.BitmapShader
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.Matrix
 import android.graphics.Paint
+import android.graphics.RectF
+import android.graphics.Shader
 import android.graphics.Typeface
 import android.graphics.pdf.PdfDocument
 import android.text.Layout
@@ -11,6 +17,7 @@ import android.text.StaticLayout
 import android.text.TextPaint
 import androidx.core.graphics.withTranslation
 import com.iscroat.vitae.data.Resume
+import com.iscroat.vitae.data.ResumeStyle
 import com.iscroat.vitae.data.TemplateLayout
 import com.iscroat.vitae.data.TemplateSpec
 import com.iscroat.vitae.domain.Dates
@@ -31,19 +38,21 @@ object PdfExporter {
     fun export(context: Context, resume: Resume, spec: TemplateSpec): File {
         val doc = PdfDocument()
         try {
-            PageLayout(doc, resume, spec).render()
+            PageLayout(doc, resume, spec, loadPhoto(context, resume)).render()
             val dir = File(context.cacheDir, "exports").apply { mkdirs() }
-            val base = resume.personal.fullName.ifBlank { "curriculo" }
-                .replace(Regex("[^A-Za-z0-9À-ÿ _-]"), "")
-                .trim()
-                .replace(Regex("\\s+"), "_")
-                .ifBlank { "curriculo" }
-            val file = File(dir, "${base}_${spec.id.name.lowercase()}.pdf")
+            val file = File(dir, "${ExportNames.base(resume)}_${spec.id.name.lowercase()}.pdf")
             FileOutputStream(file).use { doc.writeTo(it) }
             return file
         } finally {
             doc.close()
         }
+    }
+
+    private fun loadPhoto(context: Context, resume: Resume): Bitmap? {
+        if (resume.photoPath.isBlank()) return null
+        val f = File(context.filesDir, "photos/${resume.photoPath}")
+        if (!f.exists()) return null
+        return runCatching { BitmapFactory.decodeFile(f.absolutePath) }.getOrNull()
     }
 
     // ---- Blocos de layout -------------------------------------------------------------
@@ -79,8 +88,10 @@ object PdfExporter {
         val doc: PdfDocument,
         val r: Resume,
         val spec: TemplateSpec,
+        val photo: Bitmap?,
     ) {
-        val accent: Int = spec.accent.toInt()
+        val accent: Int = ResumeStyle.accent(r, spec).toInt()
+        val serif: Boolean = ResumeStyle.serif(r, spec)
         val body: Int = Color.parseColor("#1F2937")
         val muted: Int = Color.parseColor("#6B7280")
 
@@ -94,7 +105,7 @@ object PdfExporter {
                 italic -> Typeface.ITALIC
                 else -> Typeface.NORMAL
             }
-            val family = if (spec.serif) Typeface.SERIF else Typeface.create("sans-serif", Typeface.NORMAL)
+            val family = if (serif) Typeface.SERIF else Typeface.create("sans-serif", Typeface.NORMAL)
             p.typeface = Typeface.create(family, style)
             p.letterSpacing = spacing
             return p
@@ -204,15 +215,34 @@ object PdfExporter {
             canvas.withTranslation(x, y) { layout.draw(this) }
         }
 
+        fun drawPhoto(canvas: Canvas, bmp: Bitmap, cx: Float, cy: Float, radius: Float, circle: Boolean) {
+            val scale = (radius * 2) / minOf(bmp.width, bmp.height).toFloat()
+            val m = Matrix()
+            m.setScale(scale, scale)
+            m.postTranslate(cx - bmp.width * scale / 2, cy - bmp.height * scale / 2)
+            val shader = BitmapShader(bmp, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP)
+            shader.setLocalMatrix(m)
+            val p = Paint(Paint.ANTI_ALIAS_FLAG)
+            p.shader = shader
+            if (circle) canvas.drawCircle(cx, cy, radius, p)
+            else canvas.drawRoundRect(RectF(cx - radius, cy - radius, cx + radius, cy + radius), 8f, 8f, p)
+        }
+
         fun chrome(canvas: Canvas, pageIndex: Int) {
             when (spec.layout) {
                 TemplateLayout.TWO_COLUMN_LEFT -> if (pageIndex == 0) {
                     canvas.drawRect(0f, 0f, PAGE_W.toFloat(), 110f, fill(accent))
-                    drawStatic(canvas, r.personal.fullName.ifBlank { "Seu nome" }, tp(24f, Color.WHITE, bold = true), MARGIN, 36f, PAGE_W - 2 * MARGIN)
-                    drawStatic(canvas, r.personal.jobTitle, tp(12f, Color.parseColor("#D7E3F7")), MARGIN, 72f, PAGE_W - 2 * MARGIN)
+                    val nameW = PAGE_W - 2 * MARGIN - (if (photo != null) 84f else 0f)
+                    drawStatic(canvas, r.personal.fullName.ifBlank { "Seu nome" }, tp(24f, Color.WHITE, bold = true), MARGIN, 36f, nameW)
+                    drawStatic(canvas, r.personal.jobTitle, tp(12f, Color.parseColor("#D7E3F7")), MARGIN, 72f, nameW)
+                    if (photo != null) drawPhoto(canvas, photo, PAGE_W - MARGIN - 32f, 55f, 32f, circle = false)
                 }
                 TemplateLayout.SIDEBAR -> {
                     canvas.drawRect(0f, 0f, 190f, PAGE_H.toFloat(), fill(accent))
+                    if (photo != null && pageIndex == 0) drawPhoto(canvas, photo, 95f, 64f, 36f, circle = true)
+                }
+                TemplateLayout.SINGLE_CENTERED -> {
+                    if (photo != null && pageIndex == 0) drawPhoto(canvas, photo, PAGE_W / 2f, 64f, 36f, circle = true)
                 }
                 else -> Unit
             }
@@ -233,7 +263,8 @@ object PdfExporter {
             val rightX = if (sidebar) 214f else MARGIN + 196f
             val rightW = PAGE_W - rightX - MARGIN
             val leftColor = if (sidebar) Color.WHITE else body
-            val startFirst = if (sidebar) 44f else 130f
+            val leftStart = if (sidebar) (if (photo != null) 128f else 44f) else 130f
+            val rightStart = if (sidebar) 44f else 130f
 
             val leftOps = mutableListOf<Op>().apply {
                 addAll(contactOps(leftW, leftColor))
@@ -250,8 +281,8 @@ object PdfExporter {
                 addAll(experienceOps(rightW))
             }
 
-            val leftPages = paginate(leftOps, startFirst, MARGIN)
-            val rightPages = paginate(rightOps, startFirst, MARGIN)
+            val leftPages = paginate(leftOps, leftStart, MARGIN)
+            val rightPages = paginate(rightOps, rightStart, MARGIN)
             val total = maxOf(leftPages.size, rightPages.size, 1)
             for (i in 0 until total) {
                 val page = doc.startPage(PdfDocument.PageInfo.Builder(PAGE_W, PAGE_H, i + 1).create())
@@ -280,7 +311,8 @@ object PdfExporter {
                 addAll(skillsOps(width, body, perLine = false))
                 addAll(languagesOps(width, body))
             }
-            val pages = paginate(ops, MARGIN, MARGIN)
+            val startFirst = if (centered && photo != null) 116f else MARGIN
+            val pages = paginate(ops, startFirst, MARGIN)
             for ((i, slice) in pages.withIndex()) {
                 val page = doc.startPage(PdfDocument.PageInfo.Builder(PAGE_W, PAGE_H, i + 1).create())
                 drawOps(page.canvas, slice, MARGIN)
