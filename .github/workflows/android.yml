@@ -28,13 +28,13 @@ jobs:
 
       # Usa o Android SDK já presente na imagem ubuntu-latest (ANDROID_HOME definido)
       # e garante os pacotes exatos do projeto, em vez de depender de actions de terceiros.
-      - name: Preparar Android SDK (platform 36 + build-tools)
+      - name: Preparar Android SDK (platform 37 + build-tools)
         run: |
           set -e
           SDKMGR="$(command -v sdkmanager || echo "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager")"
           echo "Usando sdkmanager: $SDKMGR"
           yes | "$SDKMGR" --licenses > /dev/null 2>&1 || true
-          "$SDKMGR" --install "platforms;android-36" "build-tools;35.0.0" "platform-tools" > /dev/null
+          "$SDKMGR" --install "platforms;android-37" "build-tools;36.0.0" "platform-tools" > /dev/null
 
       - name: Configurar Gradle (cache)
         uses: gradle/actions/setup-gradle@v4
