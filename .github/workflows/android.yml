@@ -43,8 +43,8 @@ jobs:
           curl -sSLo /tmp/cmdtools.zip "https://dl.google.com/android/repository/$ZIP"
           unzip -q /tmp/cmdtools.zip -d "$FRESH"
           SDKMGR="$FRESH/cmdline-tools/bin/sdkmanager"
-          yes | "$SDKMGR" --licenses > /dev/null 2>&1 || true
-          if ! "$SDKMGR" --install "platforms;android-37" "build-tools;36.0.0" "platform-tools" > sdk.log 2>&1; then
+          yes | "$SDKMGR" --sdk_root="$ANDROID_HOME" --licenses > /dev/null 2>&1 || true
+          if ! "$SDKMGR" --sdk_root="$ANDROID_HOME" --install "platforms;android-37" "build-tools;36.0.0" "platform-tools" > sdk.log 2>&1; then
             echo "::error::Falha ao instalar pacotes do SDK"
             tail -25 sdk.log | sed 's/%/%25/g' | while IFS= read -r l; do printf '::error::%s\n' "$l"; done
             exit 1
