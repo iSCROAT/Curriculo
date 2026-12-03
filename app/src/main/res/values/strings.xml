@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Vitae</string>
+
+    <!-- Home -->
+    <string name="home_title">Meus currículos</string>
+    <string name="home_hero_title">Crie seu currículo perfeito em minutos</string>
+    <string name="home_hero_subtitle">Escolha um modelo, preencha com sugestões profissionais e baixe em PDF.</string>
+    <string name="home_step_1">Escolha um modelo da nossa galeria profissional</string>
+    <string name="home_step_2">Preencha com textos prontos para cada área</string>
+    <string name="home_step_3">Baixe o PDF e deixe pronto para enviar</string>
+    <string name="home_create">Criar currículo</string>
+    <string name="home_empty">Nenhum currículo ainda. Toque em “Criar currículo” para começar.</string>
+    <string name="home_settings">Configurações</string>
+    <string name="home_updated">Atualizado em %1$s</string>
+    <string name="home_completeness">%1$d%% completo</string>
+    <string name="home_delete">Excluir</string>
+    <string name="home_duplicate">Duplicar</string>
+    <string name="home_delete_confirm">Excluir “%1$s”? Essa ação não pode ser desfeita.</string>
+
+    <!-- Galeria de modelos -->
+    <string name="templates_title">Escolha um modelo</string>
+    <string name="templates_subtitle">Você pode trocar o modelo a qualquer momento sem perder o conteúdo.</string>
+    <string name="templates_use">Usar este modelo</string>
+
+    <!-- Assistente -->
+    <string name="wizard_step_of">Etapa %1$d de %2$d</string>
+    <string name="wizard_step_personal">Dados pessoais</string>
+    <string name="wizard_step_summary">Resumo profissional</string>
+    <string name="wizard_step_experience">Experiência profissional</string>
+    <string name="wizard_step_education">Formação acadêmica</string>
+    <string name="wizard_step_skills">Habilidades</string>
+    <string name="wizard_step_languages">Idiomas</string>
+    <string name="wizard_step_review">Revisão final</string>
+    <string name="wizard_personal_title">Como podem falar com você?</string>
+    <string name="wizard_summary_title">Conte sua trajetória em poucas linhas</string>
+    <string name="wizard_experience_title">Quais eram suas responsabilidades nesse cargo?</string>
+    <string name="wizard_education_title">Onde você estudou?</string>
+    <string name="wizard_skills_title">Quais são seus pontos fortes?</string>
+    <string name="wizard_languages_title">Que idiomas você fala?</string>
+    <string name="wizard_review_title">Tudo pronto para brilhar</string>
+    <string name="wizard_review_hint">Confira o que falta e ajuste o modelo antes de exportar.</string>
+    <string name="field_full_name">Nome completo *</string>
+    <string name="field_job_title">Cargo ou objetivo (ex.: Assistente de Marketing)</string>
+    <string name="field_email">E-mail</string>
+    <string name="field_phone">Telefone / WhatsApp</string>
+    <string name="field_city">Cidade / UF</string>
+    <string name="field_address">Endereço (opcional)</string>
+    <string name="field_linkedin">LinkedIn (opcional)</string>
+    <string name="field_website">Portfólio / site (opcional)</string>
+    <string name="field_summary">Resumo</string>
+    <string name="field_role">Cargo *</string>
+    <string name="field_company">Empresa *</string>
+    <string name="field_location">Local</string>
+    <string name="field_start">Início (MM/AAAA)</string>
+    <string name="field_end">Fim (MM/AAAA)</string>
+    <string name="field_current">Trabalho aqui atualmente</string>
+    <string name="field_degree">Curso / grau *</string>
+    <string name="field_institution">Instituição *</string>
+    <string name="field_bullet">Descreva uma realização ou responsabilidade</string>
+    <string name="field_language">Idioma</string>
+    <string name="field_level">Nível</string>
+    <string name="field_skill">Nova habilidade</string>
+    <string name="field_resume_title">Nome do arquivo</string>
+    <string name="error_email">E-mail inválido</string>
+    <string name="error_phone">Telefone inválido</string>
+    <string name="error_date">Use MM/AAAA ou AAAA</string>
+    <string name="error_required">Campo obrigatório</string>
+    <string name="error_period">A data final deve ser depois da inicial</string>
+    <string name="wizard_add_experience">Adicionar experiência</string>
+    <string name="wizard_add_education">Adicionar formação</string>
+    <string name="wizard_add_language">Adicionar idioma</string>
+    <string name="wizard_add_bullet">Adicionar frase</string>
+    <string name="wizard_add">Adicionar</string>
+    <string name="wizard_remove">Remover</string>
+    <string name="wizard_next">Avançar</string>
+    <string name="wizard_back">Voltar</string>
+    <string name="wizard_finish">Concluir e visualizar</string>
+    <string name="wizard_preview">Visualizar</string>
+    <string name="wizard_suggestions_title">Exemplos dos nossos especialistas</string>
+    <string name="wizard_suggestions_search">Buscar por cargo (ex.: marketing)</string>
+    <string name="wizard_suggestions_added">Adicionado ao currículo</string>
+    <string name="wizard_suggestion_use">Usar este resumo</string>
+    <string name="wizard_missing">Faltando: %1$s</string>
+    <string name="wizard_all_set">Currículo completo. Boa sorte!</string>
+
+    <!-- Preview / exportação -->
+    <string name="preview_title">Visualizar</string>
+    <string name="preview_edit">Editar</string>
+    <string name="preview_share">Compartilhar PDF</string>
+    <string name="preview_save">Salvar PDF</string>
+    <string name="preview_template">Modelo</string>
+    <string name="preview_exporting">Gerando seu PDF…</string>
+    <string name="preview_exported">PDF gerado com sucesso</string>
+    <string name="preview_export_error">Não foi possível gerar o PDF. Tente novamente.</string>
+    <string name="preview_saved">PDF salvo</string>
+    <string name="preview_share_subject">Currículo — %1$s</string>
+
+    <!-- Configurações -->
+    <string name="settings_title">Configurações</string>
+    <string name="settings_dynamic_color">Cores dinâmicas (Material You)</string>
+    <string name="settings_dynamic_color_sub">Usa as cores do papel de parede no Android 12+</string>
+    <string name="settings_theme">Tema</string>
+    <string name="settings_theme_system">Sistema</string>
+    <string name="settings_theme_light">Claro</string>
+    <string name="settings_theme_dark">Escuro</string>
+    <string name="settings_privacy_title">Privacidade em primeiro lugar</string>
+    <string name="settings_privacy_body">Seus dados ficam somente neste aparelho. O Vitae não acessa a internet e não envia seu currículo a nenhum servidor. Você decide com quem compartilhar o PDF.</string>
+    <string name="settings_version">Vitae %1$s — feito com Material 3 Expressive</string>
+
+    <!-- Comum -->
+    <string name="common_cancel">Cancelar</string>
+    <string name="common_confirm">Confirmar</string>
+    <string name="common_close">Fechar</string>
+    <string name="common_back">Voltar</string>
+    <string name="common_optional">opcional</string>
+</resources>

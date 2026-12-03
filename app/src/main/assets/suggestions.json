@@ -1,0 +1,144 @@
+{
+  "roles": [
+    {
+      "title": "Assistente Administrativo",
+      "keywords": ["administrativo", "escritório", "auxiliar", "secretaria", "office"],
+      "summary": "Profissional administrativo com experiência em rotinas de escritório, atendimento a clientes e organização de documentos. Reconhecido(a) pela atenção aos detalhes, cumprimento de prazos e melhoria contínua de processos internos.",
+      "bullets": [
+        "Organizei agendas, reuniões e viagens corporativas, reduzindo conflitos de horário em 30%.",
+        "Mantive arquivos físicos e digitais atualizados, agilizando a localização de documentos.",
+        "Atendi clientes e fornecedores por telefone e e-mail, garantindo respostas em até 24 horas.",
+        "Elaborei planilhas de controle de despesas e materiais, apoiando a redução de custos do setor.",
+        "Apoiei o fechamento mensal com conferência de notas fiscais e lançamentos no sistema.",
+        "Padronizei modelos de documentos e comunicações internas, elevando a consistência da área."
+      ],
+      "skills": ["Organização", "Pacote Office", "Google Workspace", "Atendimento ao cliente", "Gestão de documentos", "Comunicação escrita", "Controle de planilhas", "Trabalho em equipe"]
+    },
+    {
+      "title": "Assistente de Marketing",
+      "keywords": ["marketing", "mídias sociais", "social media", "conteúdo", "digital"],
+      "summary": "Profissional de marketing com foco em conteúdo digital, redes sociais e apoio a campanhas. Combina criatividade com análise de métricas para aumentar engajamento e fortalecer a marca.",
+      "bullets": [
+        "Criei conteúdos para redes sociais atingindo públicos diversos e aumentando o engajamento da marca.",
+        "Auxiliei na qualificação de leads, segmentando contatos com maior probabilidade de conversão.",
+        "Registrei o feedback dos clientes e ajustei as estratégias às demandas do público-alvo.",
+        "Apoiei o planejamento de campanhas sazonais, coordenando cronogramas e entregas com fornecedores.",
+        "Monitorei métricas de alcance e conversão, preparando relatórios semanais para a liderança.",
+        "Organizei o calendário editorial, garantindo publicação consistente em todos os canais."
+      ],
+      "skills": ["Redes sociais", "Redação de conteúdo", "Canva", "Métricas digitais", "E-mail marketing", "Organização de eventos", "SEO básico", "Comunicação"]
+    },
+    {
+      "title": "Vendedor(a)",
+      "keywords": ["vendas", "comercial", "loja", "varejo", "atendimento"],
+      "summary": "Profissional de vendas com histórico de superação de metas e foco na experiência do cliente. Habilidade em identificar necessidades, apresentar soluções e construir relacionamentos duradouros.",
+      "bullets": [
+        "Superei a meta mensal de vendas em 15% na média do último ano.",
+        "Atendi clientes com abordagem consultiva, identificando necessidades e recomendando produtos adequados.",
+        "Fidelizei carteira de clientes com pós-venda ativo, aumentando a taxa de recompra.",
+        "Negociei condições comerciais e prazos, mantendo a margem e a satisfação do cliente.",
+        "Organizei vitrines e exposição de produtos, impulsionando itens de maior giro.",
+        "Registrei oportunidades no CRM e acompanhei o funil até o fechamento."
+      ],
+      "skills": ["Negociação", "Atendimento ao cliente", "CRM", "Fechamento de vendas", "Comunicação", "Organização", "Trabalho sob pressão", "Pós-venda"]
+    },
+    {
+      "title": "Gerente de Vendas",
+      "keywords": ["gerente", "gestão", "liderança", "vendas", "comercial", "distrital"],
+      "summary": "Líder comercial com mais de 10 anos de experiência em varejo e alimentação em grande escala. Implementa medidas de controle de custos, maximiza resultados com iniciativas de perdas e ganhos e desenvolve equipes de alta performance.",
+      "bullets": [
+        "Dirigi iniciativas de recrutamento, treinamento e desenvolvimento de equipe para maximizar a produtividade.",
+        "Aumentei a retenção de funcionários com a criação de um ambiente de trabalho positivo em 18 lojas.",
+        "Administrei operações diárias para assegurar o cumprimento das políticas e metas da empresa.",
+        "Cultivei fortes relacionamentos comerciais com clientes para gerar desenvolvimento de negócios.",
+        "Implementei controle de custos e redução de perdas, elevando a margem operacional.",
+        "Acompanhei indicadores de desempenho por loja, orientando planos de ação semanais."
+      ],
+      "skills": ["Liderança de equipe", "Gestão de P&L", "Treinamento", "Análise de mercado", "Controle de estoque", "Merchandising", "Gestão de projetos", "Comunicação verbal"]
+    },
+    {
+      "title": "Atendente / Caixa",
+      "keywords": ["caixa", "atendente", "restaurante", "food service", "balcão"],
+      "summary": "Profissional de atendimento com agilidade e simpatia em operações de alto fluxo. Experiência em caixa, pedidos e suporte ao cliente, mantendo precisão e cordialidade sob pressão.",
+      "bullets": [
+        "Operei caixa com fechamento diário sem divergências, processando pagamentos em dinheiro, cartão e PIX.",
+        "Atendi pedidos com agilidade em horários de pico, mantendo a satisfação dos clientes.",
+        "Resolvi reclamações com escuta ativa e soluções rápidas, preservando a experiência do cliente.",
+        "Apoiei a organização e a limpeza do ambiente, seguindo normas de higiene e segurança.",
+        "Sugeri itens adicionais com abordagem natural, contribuindo para o ticket médio.",
+        "Treinei novos atendentes nos procedimentos da casa e no sistema de pedidos."
+      ],
+      "skills": ["Operação de caixa", "Atendimento ao cliente", "Agilidade", "Trabalho em equipe", "Organização", "Boa comunicação", "Resolução de problemas", "Pontualidade"]
+    },
+    {
+      "title": "Analista de RH",
+      "keywords": ["recursos humanos", "rh", "recrutamento", "seleção", "pessoas", "dp"],
+      "summary": "Profissional de Recursos Humanos com atuação em recrutamento e seleção, integração e desenvolvimento de pessoas. Orientado(a) por dados e por um atendimento humano e cuidadoso aos colaboradores.",
+      "bullets": [
+        "Conduzi processos seletivos de ponta a ponta, reduzindo o tempo médio de contratação em 20%.",
+        "Estruturei o programa de integração de novos colaboradores, elevando a retenção nos primeiros 90 dias.",
+        "Apoiei avaliações de desempenho e planos de desenvolvimento individual com as lideranças.",
+        "Organizei treinamentos internos e acompanhei indicadores de participação e satisfação.",
+        "Mantive registros de colaboradores atualizados em conformidade com a LGPD.",
+        "Atuei como ponto de apoio para dúvidas de benefícios, folha e políticas internas."
+      ],
+      "skills": ["Recrutamento e seleção", "Entrevistas por competência", "Onboarding", "LGPD", "Comunicação", "Organização", "Pacote Office", "Escuta ativa"]
+    },
+    {
+      "title": "Desenvolvedor(a) de Software",
+      "keywords": ["desenvolvedor", "programador", "software", "ti", "tecnologia", "dev"],
+      "summary": "Desenvolvedor(a) com experiência em projetar, construir e manter aplicações confiáveis. Valoriza código limpo, testes automatizados e colaboração próxima com produto e design para entregar valor contínuo.",
+      "bullets": [
+        "Desenvolvi funcionalidades de ponta a ponta, da modelagem de dados à interface do usuário.",
+        "Escrevi testes automatizados que reduziram regressões em produção e aceleraram as entregas.",
+        "Participei de revisões de código, elevando a qualidade e a consistência da base.",
+        "Investiguei e corrigi incidentes com análise de logs e métricas, reduzindo o tempo de recuperação.",
+        "Colaborei com produto e design para refinar requisitos e estimar entregas com precisão.",
+        "Documentei decisões técnicas e APIs, facilitando a integração entre times."
+      ],
+      "skills": ["Kotlin", "Jetpack Compose", "Git", "Testes automatizados", "APIs REST", "SQL", "CI/CD", "Trabalho em equipe"]
+    },
+    {
+      "title": "Professor(a)",
+      "keywords": ["professor", "docente", "educação", "ensino", "pedagogia", "escola"],
+      "summary": "Educador(a) comprometido(a) com a aprendizagem ativa e o desenvolvimento integral dos estudantes. Planeja aulas envolventes, avalia com critérios claros e mantém comunicação próxima com famílias e coordenação.",
+      "bullets": [
+        "Planejei e ministrei aulas alinhadas à BNCC, com metodologias ativas e recursos diversificados.",
+        "Acompanhei o progresso dos estudantes com avaliações formativas e devolutivas individualizadas.",
+        "Adaptei materiais para diferentes ritmos de aprendizagem, promovendo inclusão em sala.",
+        "Organizei projetos interdisciplinares que aumentaram o engajamento e a participação das turmas.",
+        "Mantive comunicação regular com as famílias sobre o desenvolvimento dos estudantes.",
+        "Colaborei com a coordenação em reuniões pedagógicas e na formação continuada da equipe."
+      ],
+      "skills": ["Planejamento de aulas", "BNCC", "Avaliação formativa", "Metodologias ativas", "Gestão de sala", "Comunicação", "Empatia", "Trabalho em equipe"]
+    },
+    {
+      "title": "Enfermeiro(a)",
+      "keywords": ["enfermagem", "saúde", "hospital", "clínica", "cuidado", "enfermeiro"],
+      "summary": "Enfermeiro(a) com experiência em assistência direta ao paciente, segurança do cuidado e trabalho em equipes multiprofissionais. Atuação humanizada, com rigor técnico e adesão a protocolos.",
+      "bullets": [
+        "Prestei assistência integral a pacientes, seguindo protocolos de segurança e humanização.",
+        "Administrei medicamentos com dupla checagem, mantendo registro preciso em prontuário.",
+        "Acompanhei sinais vitais e evolução clínica, comunicando alterações à equipe médica.",
+        "Orientei pacientes e familiares sobre cuidados, medicações e sinais de alerta.",
+        "Participei de comissões de qualidade e de treinamentos de atualização da equipe.",
+        "Apoiei a sistematização da assistência de enfermagem (SAE) no setor."
+      ],
+      "skills": ["Assistência ao paciente", "Segurança do paciente", "Prontuário eletrônico", "Administração de medicamentos", "Trabalho em equipe", "Humanização", "Organização", "Ética profissional"]
+    },
+    {
+      "title": "Estágio / Primeiro Emprego",
+      "keywords": ["estágio", "estagiário", "primeiro emprego", "jovem aprendiz", "trainee", "iniciante"],
+      "summary": "Estudante motivado(a) e em busca da primeira oportunidade profissional. Aprender rápido, colaborar com a equipe e entregar tarefas com capricho são os compromissos que levo para o dia a dia.",
+      "bullets": [
+        "Apoiei a equipe na organização de tarefas e no cumprimento de prazos do setor.",
+        "Participei de projetos acadêmicos em equipe, assumindo responsabilidade por entregas e apresentações.",
+        "Desenvolvi materiais de apoio (planilhas, apresentações e resumos) com atenção aos detalhes.",
+        "Busquei feedback constante para evoluir e aplicar novas habilidades rapidamente.",
+        "Demonstrei pontualidade, comprometimento e disposição para aprender novas rotinas.",
+        "Colaborei em ações voluntárias e eventos, exercitando comunicação e trabalho em equipe."
+      ],
+      "skills": ["Vontade de aprender", "Trabalho em equipe", "Pontualidade", "Pacote Office", "Comunicação", "Organização", "Proatividade", "Responsabilidade"]
+    }
+  ]
+}
