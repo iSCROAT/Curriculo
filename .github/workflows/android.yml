@@ -28,31 +28,14 @@ jobs:
 
       # Usa o Android SDK já presente na imagem ubuntu-latest (ANDROID_HOME definido)
       # e garante os pacotes exatos do projeto, em vez de depender de actions de terceiros.
-      - name: Preparar Android SDK (platform 37 + build-tools)
+      # Aceita as licenças com o sdkmanager da imagem. O AGP 9.5 (sdklib moderno,
+      # entende o XML v4 do repositório) baixa automaticamente a platform 37 e o
+      # build-tools que faltarem durante a build — evita o cmdline-tools antigo.
+      - name: Aceitar licenças do Android SDK
         run: |
-          set -e
-          # O cmdline-tools da imagem é antigo (só conhece pacotes até a API 35).
-          # Baixamos um cmdline-tools atual direto do repositório do Google para
-          # expor a platform 37, evitando conflitos de path do sdkmanager da imagem.
-          FRESH="$ANDROID_HOME/cmdline-tools/fresh"
-          mkdir -p "$FRESH"
-          ZIP=""
-          for V in 5 4 3; do
-            XML="$(curl -fsSL "https://dl.google.com/android/repository/repository2-$V.xml" || true)"
-            Z="$(printf '%s' "$XML" | grep -oE 'commandlinetools-linux-[0-9]+_latest\.zip' | sort -u | tail -1)"
-            if [ -n "$Z" ]; then ZIP="$Z"; echo "Repositório v$V -> $ZIP"; break; fi
-          done
-          if [ -z "$ZIP" ]; then ZIP="commandlinetools-linux-13114758_latest.zip"; fi
-          echo "Baixando cmdline-tools: $ZIP"
-          curl -sSLo /tmp/cmdtools.zip "https://dl.google.com/android/repository/$ZIP"
-          unzip -q /tmp/cmdtools.zip -d "$FRESH"
-          SDKMGR="$FRESH/cmdline-tools/bin/sdkmanager"
-          yes | "$SDKMGR" --sdk_root="$ANDROID_HOME" --licenses > /dev/null 2>&1 || true
-          if ! "$SDKMGR" --sdk_root="$ANDROID_HOME" --install "platforms;android-37" "build-tools;36.0.0" "platform-tools" > sdk.log 2>&1; then
-            echo "::error::Falha ao instalar pacotes do SDK"
-            tail -25 sdk.log | sed 's/%/%25/g' | while IFS= read -r l; do printf '::error::%s\n' "$l"; done
-            exit 1
-          fi
+          SDKMGR="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKMGR" --licenses > /dev/null 2>&1 || true
+          echo "Licenças aceitas; o AGP instalará platform 37 sob demanda."
 
       - name: Configurar Gradle (cache)
         uses: gradle/actions/setup-gradle@v4
