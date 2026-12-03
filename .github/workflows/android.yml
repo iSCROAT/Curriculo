@@ -30,13 +30,18 @@ jobs:
       # e garante os pacotes exatos do projeto, em vez de depender de actions de terceiros.
       - name: Preparar Android SDK (platform 37 + build-tools)
         run: |
+          set -e
+          SDKMGR="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          # O cmdline-tools da imagem é antigo e só conhece pacotes até a API 35.
+          # Atualizá-lo expõe os repositórios atuais (inclui a platform 37).
+          "$SDKMGR" --install "cmdline-tools;latest" > /dev/null 2>&1 || true
+          hash -r
           SDKMGR="$(command -v sdkmanager || echo "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager")"
           echo "Usando sdkmanager: $SDKMGR"
           yes | "$SDKMGR" --licenses > /dev/null 2>&1 || true
           if ! "$SDKMGR" --install "platforms;android-37" "build-tools;36.0.0" "platform-tools" > sdk.log 2>&1; then
             echo "::error::Falha ao instalar pacotes do SDK"
             tail -25 sdk.log | sed 's/%/%25/g' | while IFS= read -r l; do printf '::error::%s\n' "$l"; done
-            "$SDKMGR" --list 2>/dev/null | grep -iE 'platforms;android-3|build-tools;36' | head -25 | sed 's/%/%25/g' | while IFS= read -r l; do printf '::error::disp: %s\n' "$l"; done
             exit 1
           fi
 
