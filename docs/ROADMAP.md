@@ -12,6 +12,7 @@
 - [x] Testes unitários de domínio + smoke test de tema
 
 ## v0.2 — Qualidade e personalização
+- [x] Migração para AGP 9.5 + built-in Kotlin + compileSdk 37.1 (feita no MVP para habilitar o Expressive estável)
 - [ ] Lint bloqueante (`abortOnError=true`) + baseline
 - [ ] Editor de design: cor de destaque, fonte (sans/serif), espaçamento
 - [ ] Foto no currículo (opcional, recorte local)

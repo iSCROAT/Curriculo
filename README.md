@@ -29,7 +29,8 @@ para uso profissional ou acadêmico. Construído com **Kotlin + Jetpack Compose*
 | Estado | ViewModel + StateFlow |
 | Persistência | Arquivos JSON (kotlinx.serialization) em `filesDir` |
 | PDF | `android.graphics.pdf.PdfDocument` (nativo, sem dependências) |
-| Build | AGP 8.13 · Gradle 8.13 · JDK 17 · minSdk 26 · targetSdk 36 |
+| Build | AGP 9.5.3 · Gradle 9.6 · JDK 17 · **built-in Kotlin** (KGP 2.4.21) |
+| SDK | minSdk 26 · targetSdk 37 · compileSdk 37.1 |
 | CI/CD | GitHub Actions → APK instalável como artifact |
 
 ## 📲 Como instalar no seu Android (via CI)
@@ -45,7 +46,10 @@ para uso profissional ou acadêmico. Construído com **Kotlin + Jetpack Compose*
 
 ## 🛠️ Build local
 
-Requisitos: JDK 17 e Android SDK (platform 36). Depois:
+Requisitos: JDK 17 e Android SDK (platform 37 / API 37.1 — o AGP baixa sob demanda
+com as licenças aceitas). O Material3 1.5 (Expressive) e o Compose 1.13 exigem
+AGP 9.1+ e compileSdk 37.1; por isso o projeto usa AGP 9.5.3 com built-in Kotlin.
+Depois:
 
 ```bash
 ./gradlew assembleDebug          # APK em app/build/outputs/apk/debug/
