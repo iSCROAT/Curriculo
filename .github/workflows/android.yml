@@ -40,7 +40,19 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
 
       - name: Build, testes unitários e lint
-        run: ./gradlew --no-daemon --stacktrace assembleDebug testDebugUnitTest lintDebug
+        run: |
+          set -o pipefail
+          ./gradlew --no-daemon --stacktrace --continue assembleDebug testDebugUnitTest lintDebug 2>&1 | tee build.log
+
+      # Os logs completos ficam num host fora do alcance do agente; expomos as linhas
+      # de erro como anotações do check-run (legíveis via api.github.com) para diagnóstico.
+      - name: Expor falhas como anotações
+        if: failure()
+        run: |
+          grep -E "^e: |error: |FAILURE:|What went wrong|Could not (resolve|find|download)|Unresolved reference|> Task .* FAILED|Caused by:" build.log \
+            | head -50 | sed 's/%/%25/g' | while IFS= read -r l; do printf '::error::%s\n' "$l"; done
+          grep -A 18 "What went wrong" build.log \
+            | head -30 | sed 's/%/%25/g' | while IFS= read -r l; do printf '::error::%s\n' "$l"; done
 
       - name: Publicar APK instalável
         uses: actions/upload-artifact@v4
